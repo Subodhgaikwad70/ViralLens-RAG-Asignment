@@ -47,11 +47,11 @@ function escapeCell(value: string): string {
   return value.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 }
 
-export function csvToMarkdown(input: string): string {
-  const rows = parseCsv(input);
-  if (rows.length === 0) throw new ExtractError("This file doesn't contain any text.");
-  const width = Math.max(...rows.map((row) => row.length));
-  const normalized = rows.map((row) =>
+export function rowsToMarkdown(rows: string[][]): string {
+  const filled = rows.filter((row) => row.some((cell) => cell.trim().length > 0));
+  if (filled.length === 0) throw new ExtractError("This file doesn't contain any text.");
+  const width = Math.max(...filled.map((row) => row.length));
+  const normalized = filled.map((row) =>
     [...row, ...Array.from({ length: width - row.length }, () => '')].map(escapeCell),
   );
   const [header, ...body] = normalized;
@@ -62,4 +62,8 @@ export function csvToMarkdown(input: string): string {
     ...body.map((row) => `| ${row.join(' | ')} |`),
   ];
   return lines.join('\n');
+}
+
+export function csvToMarkdown(input: string): string {
+  return rowsToMarkdown(parseCsv(input));
 }

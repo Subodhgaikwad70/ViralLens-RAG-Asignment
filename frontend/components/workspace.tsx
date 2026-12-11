@@ -288,24 +288,22 @@ export function Workspace() {
         </ul>
         <div className="mt-6 flex items-center justify-between px-1">
           <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">Library</p>
-          <button type="button" onClick={() => uploadRef.current?.click()} className="text-sm font-medium text-teal">
+          <label htmlFor="folio-upload" className="cursor-pointer text-sm font-medium text-teal">
             Upload
-          </button>
+          </label>
         </div>
         <p className="mt-2 px-1 text-xs leading-relaxed text-muted">
           Replacing or deleting a file removes answers that came from it.
         </p>
-        {docs.length === 0 && (
-          <button
-            type="button"
-            onClick={() => uploadRef.current?.click()}
-            className={`mt-3 w-full rounded-2xl border border-dashed px-4 py-8 text-sm ${
-              dragging ? 'border-teal bg-teal/5' : 'border-line bg-card'
-            }`}
-          >
-            Drop a PDF, Word file, Markdown, text, or CSV.
-          </button>
-        )}
+        <label
+          htmlFor="folio-upload"
+          className={`mt-3 block w-full cursor-pointer rounded-2xl border border-dashed text-center text-sm ${
+            docs.length === 0 ? 'px-4 py-8' : 'px-4 py-4'
+          } ${dragging ? 'border-teal bg-teal/5' : 'border-line bg-card'}`}
+        >
+          Drop a PDF, Word file, Excel sheet, Markdown, text, or CSV.
+        </label>
+        {error && <p className="mt-2 px-1 text-sm text-clay">{error}</p>}
         <ul className="mt-3 space-y-2">
           {docs.map((doc) => {
             const checked = scope.length === 0 ? doc.status === 'ready' : scope.includes(doc.id);
@@ -533,28 +531,30 @@ export function Workspace() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <input
+        id="folio-upload"
         ref={uploadRef}
         type="file"
-        className="hidden"
+        className="sr-only"
         multiple
-        accept=".pdf,.docx,.txt,.md,.csv,application/pdf,text/plain,text/markdown,text/csv"
+        accept=".pdf,.docx,.xlsx,.xlsm,.xls,.txt,.md,.csv,application/pdf,text/plain,text/markdown,text/csv"
         onChange={(event) => {
-          const files = event.target.files;
+          const selected = Array.from(event.target.files ?? []);
           event.target.value = '';
-          if (files && files.length > 0) void uploadFiles(files, null);
+          if (selected.length > 0) void uploadFiles(selected, null);
         }}
       />
       <input
+        id="folio-replace"
         ref={replaceRef}
         type="file"
-        className="hidden"
-        accept=".pdf,.docx,.txt,.md,.csv,application/pdf,text/plain,text/markdown,text/csv"
+        className="sr-only"
+        accept=".pdf,.docx,.xlsx,.xlsm,.xls,.txt,.md,.csv,application/pdf,text/plain,text/markdown,text/csv"
         onChange={(event) => {
-          const files = event.target.files;
+          const selected = Array.from(event.target.files ?? []);
           const target = replaceId.current;
           event.target.value = '';
           replaceId.current = null;
-          if (files && files.length > 0 && target) void uploadFiles(files, target);
+          if (selected.length > 0 && target) void uploadFiles(selected, target);
         }}
       />
       <div className="grid h-full min-h-0 flex-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)_340px] lg:grid-rows-1">

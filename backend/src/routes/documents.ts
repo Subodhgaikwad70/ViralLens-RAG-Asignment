@@ -59,7 +59,7 @@ documentRouter.post(
     if (!req.file) throw new HttpError(400, 'Choose a file to upload.');
     const filename = cleanFilename(req.file.originalname || 'document');
     const kind = kindFromFilename(filename);
-    if (!kind) throw new HttpError(400, 'Upload a PDF, Word (.docx), Markdown, text, or CSV file.');
+    if (!kind) throw new HttpError(400, 'Upload a PDF, Word, Excel, Markdown, text, or CSV file.');
     const mimeType = mimeForKind(kind);
     const replaceId =
       typeof req.body?.replaceDocumentId === 'string' && req.body.replaceDocumentId

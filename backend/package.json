@@ -21,6 +21,7 @@
     "node-html-parser": "^7.0.1",
     "openai": "^6.9.1",
     "pdfjs-dist": "^5.4.296",
+    "xlsx": "^0.18.5",
     "zod": "^4.1.13"
   },
   "devDependencies": {

@@ -1,12 +1,13 @@
 import mammoth from 'mammoth';
 import { ExtractError } from '../errors';
 import { csvToMarkdown } from './csv';
+import { blocksFromWorkbook } from './excel';
 import { blocksFromHtml } from './html';
 import { blocksFromMarkdown, blocksFromPlain } from './markdown';
 import { extractPdf } from './pdf';
 import type { ExtractedDocument } from './types';
 
-export type FileKind = 'pdf' | 'docx' | 'txt' | 'md' | 'csv';
+export type FileKind = 'pdf' | 'docx' | 'txt' | 'md' | 'csv' | 'xlsx' | 'xls';
 
 const MIME: Record<FileKind, string> = {
   pdf: 'application/pdf',
@@ -14,10 +15,14 @@ const MIME: Record<FileKind, string> = {
   txt: 'text/plain',
   md: 'text/markdown',
   csv: 'text/csv',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  xls: 'application/vnd.ms-excel',
 };
 
 export function kindFromFilename(filename: string): FileKind | null {
   const extension = filename.split('.').pop()?.toLowerCase();
+  if (extension === 'xlsx' || extension === 'xlsm') return 'xlsx';
+  if (extension === 'xls') return 'xls';
   if (extension === 'pdf' || extension === 'docx' || extension === 'txt' || extension === 'md' || extension === 'csv') {
     return extension;
   }
@@ -57,6 +62,14 @@ export async function extractDocument(buffer: Buffer, kind: FileKind): Promise<E
   if (kind === 'csv') {
     const blocks = [{ page: 1, kind: 'table' as const, text: csvToMarkdown(decodeText(buffer)) }];
     return { blocks, pageCount: 1 };
+  }
+  if (kind === 'xlsx' || kind === 'xls') {
+    const zip = buffer[0] === 0x50 && buffer[1] === 0x4b;
+    const ole = buffer[0] === 0xd0 && buffer[1] === 0xcf;
+    if (kind === 'xlsx' && !zip) throw new ExtractError("This Excel file doesn't look valid. Upload an .xlsx or .xls file.");
+    if (kind === 'xls' && !ole) throw new ExtractError("This Excel file doesn't look valid. Upload an .xlsx or .xls file.");
+    const blocks = blocksFromWorkbook(buffer);
+    return { blocks, pageCount: Math.max(...blocks.map((block) => block.page)) };
   }
   const blocks = kind === 'md' ? blocksFromMarkdown(decodeText(buffer)) : blocksFromPlain(decodeText(buffer));
   if (blocks.length === 0) throw new ExtractError("This file doesn't contain any text.");

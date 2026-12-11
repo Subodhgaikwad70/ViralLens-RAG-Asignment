@@ -42,7 +42,7 @@ The browser only talks to Next.js. Next proxies `/api/*` to Express, so the sess
 
 Signup and login use an email and a password (bcrypt). The session is an httpOnly cookie, HMAC-signed, checked with the algorithm pinned to HS256. Every document, chunk, and message row is tied to that user id.
 
-Upload accepts PDF, Word (`.docx`), Markdown, text, and CSV, up to 20 MB and 200 PDF pages. PDFs are read with coordinate-level text extraction: words on a line are grouped into cells, and aligned rows become a Markdown table, so a price table does not collapse into a paragraph. Word tables are converted the same way. Chunks are about 1,800 characters. A table stays intact unless it is large, in which case it is split by rows and the header is repeated. Prose chunks overlap so a sentence on a boundary is still retrievable.
+Upload accepts PDF, Word (`.docx`), Excel (`.xlsx`, `.xlsm`, and `.xls`), Markdown, text, and CSV, up to 20 MB and 200 PDF pages. PDFs are read with coordinate-level text extraction: words on a line are grouped into cells, and aligned rows become a Markdown table, so a price table does not collapse into a paragraph. Word tables are converted the same way. Each Excel worksheet becomes its own table, labeled with the sheet name. Chunks are about 1,800 characters. A table stays intact unless it is large, in which case it is split by rows and the header is repeated. Prose chunks overlap so a sentence on a boundary is still retrievable.
 
 Each chunk is embedded with `text-embedding-3-small` and also indexed with Postgres full-text search. The embedding input includes the filename; the stored passage does not, so citations show the document text. A short summary is generated for the library, which is how you can see what a file is about without reading it.
 
@@ -77,7 +77,7 @@ Replacing a file builds the new version first, then in one transaction points th
 - Accounts for a team, and sharing a document. The privacy requirement is per person. Sharing needs a real access model, not a flag.
 - OCR. A scanned PDF is rejected with an explicit error. Guessing at a scan would invent text and then cite it.
 - A second model that checks whether each sentence is entailed by its citation. It would add latency and another way to be wrong. The passage is shown instead, which a person can read.
-- Drive or email sync, highlights inside the original PDF viewer, and spreadsheet workbooks beyond CSV.
+- Drive or email sync, and highlights inside the original PDF viewer.
 - Streaming tokens. The answer is withheld until the citation check passes, so a bad sentence is not painted and then deleted.
 
 ## Risks
