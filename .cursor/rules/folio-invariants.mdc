@@ -1,0 +1,25 @@
+---
+description: Privacy, citation, and deletion invariants for Folio
+alwaysApply: true
+---
+
+# Folio invariants
+
+Search, storage, and deletion stay inside the signed-in account and the current file version.
+
+- Scope every chunk and message query with the authenticated user id. Do not add a retrieval path that omits `user_id`.
+- Read chunks only when `chunks.version` equals `documents.current_version` and the document status is `ready`.
+- If retrieval is weak, or the model does not cite a passage, store the refusal. Do not store the uncited model text.
+- Replacing or deleting a document removes its file, chunks, embeddings, and assistant answers that cite it.
+- Do not log document text, excerpts, prompts, or secrets.
+
+```sql
+-- Good
+WHERE c.user_id = $1::uuid
+  AND c.version = d.current_version
+  AND d.status = 'ready'
+
+-- Bad: a vector search with no account or version filter
+ORDER BY c.embedding <=> $1
+LIMIT 8
+```
